@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- PAGE HEADER (newspaper style) -->
+<div class="page-container page-header">
+  <div class="page-kicker">Live Intelligence · Updated {{ current_date }}</div>
+  <h1 class="page-title">Market Today</h1>
+  <p class="page-description">
+    Live Nifty & Sensex data, top movers, and today's 
+    financial news — each headline scored by BudgetLens FinBERT.
+  </p>
+  <hr class="page-rule">
+</div>
+
+<!-- SECTION A: INDICES TICKER STRIP -->
+<div class="ticker-strip">
+  {% for index in snapshot.indices %}
+  <div class="ticker-item {{ 'up' if index.direction == 'up' else 'down' }}">
+    <span class="ticker-name">{{ index.name }}</span>
+    <span class="ticker-price">{{ index.price | round(2) }}</span>
+    <span class="ticker-change">
+      {{ '▲' if index.direction == 'up' else '▼' }}
+      {{ index.change | abs | round(2) }}
+      ({{ index.change_pct | abs | round(2) }}%)
+    </span>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="page-container market-container">
+    <!-- SECTION B: TOP STOCKS TABLE -->
+    <section class="market-section">
+      <div class="section-header">
+        <h2 class="section-title">Top NSE Stocks</h2>
+        <span class="section-meta">Live prices via yfinance · NSE</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Stock</th>
+              <th>Price (₹)</th>
+              <th>Change</th>
+              <th>% Change</th>
+              <th>Sector</th>
+              <th>Signal</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for stock in snapshot.stocks %}
+            <tr class="row-{{ stock.direction }}">
+              <td class="td-stock-name">{{ stock.name }}</td>
+              <td class="td-price">₹{{ stock.price | round(2) }}</td>
+              <td class="td-change {{ stock.direction }}">
+                {{ '▲' if stock.direction == 'up' else '▼' }}
+                {{ stock.change | abs | round(2) }}
+              </td>
+              <td class="td-pct {{ stock.direction }}">
+                {{ stock.change_pct | abs | round(2) }}%
+              </td>
+              <td class="td-sector">{{ stock.sector | title }}</td>
+              <td>
+                {% if stock.direction == 'up' %}
+                  <span class="badge badge-bullish">▲ Gaining</span>
+                {% elif stock.direction == 'down' %}
+                  <span class="badge badge-bearish">▼ Falling</span>
+                {% else %}
+                  <span class="badge badge-neutral">— Flat</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION C: NEWS SENTIMENT GAUGE -->
+    <section class="market-section">
+      <h2 class="section-title">Today's Market Mood</h2>
+      <div class="mood-card">
+        <div class="mood-label-left">Bearish</div>
+        <div class="mood-track">
+          <div class="mood-fill" 
+               style="width: {{ (news.bullish_count / news.articles|length * 100) if news.articles|length > 0 else 50 }}%">
+          </div>
+          <div class="mood-needle" style="left: {{ (news.bullish_count / news.articles|length * 100) if news.articles|length > 0 else 50 }}%"></div>
+        </div>
+        <div class="mood-label-right">Bullish</div>
+        <div class="mood-verdict">{{ news.overall_mood }}</div>
+      </div>
+      <div class="mood-counts">
+        <span class="bullish">🟢 {{ news.bullish_count }} Bullish</span>
+        <span class="neutral">🟡 {{ news.neutral_count }} Neutral</span>
+        <span class="bearish">🔴 {{ news.bearish_count }} Bearish</span>
+      </div>
+    </section>
+
+    <!-- SECTION D: NEWS CARDS GRID -->
+    <section class="market-section">
+      <div class="section-header">
+        <h2 class="section-title">Financial News</h2>
+        <span class="section-meta">Sentiment scored by BudgetLens FinBERT</span>
+      </div>
+      <div class="news-grid">
+        {% for article in news.articles %}
+        <article class="news-card">
+          <div class="news-card-top">
+            <span class="badge badge-{{ article.sentiment | lower }}">
+              {{ '▲' if article.sentiment == 'Bullish' else
+                 '▼' if article.sentiment == 'Bearish' else '—' }}
+              {{ article.sentiment }}
+            </span>
+            <span class="news-source">{{ article.source }}</span>
+          </div>
+          <h3 class="news-headline">{{ article.title }}</h3>
+          <div class="news-meta">
+            {% if article.sector %}
+              <span class="news-sector">{{ article.sector | title }}</span>
+              <span class="news-divider">·</span>
+            {% endif %}
+            <span class="news-time">{{ article.published }}</span>
+          </div>
+          <a href="{{ article.link }}" target="_blank" 
+             rel="noopener noreferrer" class="news-readmore">
+            Read more →
+          </a>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- REFRESH BUTTON -->
+    <div class="action-bar market-actions">
+      <button class="btn-primary" onclick="window.location.reload()">
+        ↻ Refresh Data
+      </button>
+      <span class="action-note">
+        Last updated: {{ snapshot.last_updated }}
+      </span>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BudgetLens - India's Budget, Decoded for Markets</title>
+    
+    <!-- Google Fonts Preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <!-- Google Fonts: Playfair Display, Source Serif 4, DM Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600;1,700;1,900&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,300;1,8..60,400;1,8..60,500;1,8..60,600&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js and Lucide Icons -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* CSS Variables - Light Mode */
+        :root {
+            --color-bg: #faf8f3;
+            --color-surface: #f5f2ea;
+            --color-surface-2: #eeeadf;
+            --color-divider: #d4cfc0;
+            --color-border: #c9c3b0;
+            --color-text: #1a1710;
+            --color-text-muted: #5c5849;
+            --color-text-faint: #9e9887;
+            --color-primary: #1a3a5c;
+            --color-primary-hover: #0f2540;
+            --color-gold: #b8860b;
+            --color-gold-light: #e8c84a;
+            --color-bullish: #1a6b3c;
+            --color-bullish-bg: #d4eddf;
+            --color-bearish: #8b1a1a;
+            --color-bearish-bg: #f0d4d4;
+            --color-neutral-text: #6b5a1a;
+            --color-neutral-bg: #f0e8cc;
+            
+            --font-display: 'Playfair Display', serif;
+            --font-body: 'Source Serif 4', serif;
+            --font-ui: 'DM Sans', sans-serif;
+        }
+
+        /* CSS Variables - Dark Mode */
+        [data-theme='dark'] {
+            --color-bg: #0d0f14;
+            --color-surface: #131720;
+            --color-surface-2: #191e2a;
+            --color-divider: #2a3344;
+            --color-border: #354157;
+            --color-text: #e8e4d8;
+            --color-text-muted: #8a8878;
+            --color-text-faint: #5a584d;
+            --color-primary: #4a80b8;
+            --color-primary-hover: #5d97d4;
+            --color-gold: #d4a520;
+            --color-gold-light: #e8c84a;
+            --color-bullish: #4aaa70;
+            --color-bullish-bg: #153823;
+            --color-bearish: #cc5555;
+            --color-bearish-bg: #4a1919;
+            --color-neutral-text: #e8cc6b;
+            --color-neutral-bg: #4a3e14;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            font-family: var(--font-body);
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--font-display);
+            font-weight: 700;
+        }
+
+        button, input, select, badge, label { font-family: var(--font-ui); }
+
+        /* HEADER */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background-color: #1a3a5c; /* Deep navy regardless of theme */
+            color: #ffffff;
+            border-bottom: 3px solid var(--color-gold);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        [data-theme='dark'] .app-header {
+            background-color: #0b1c2e; /* Darker navy for dark mode header */
+        }
+
+        .header-left { display: flex; align-items: center; gap: 1rem; }
+        
+        .logo-box {
+            display: flex; align-items: center; justify-content: center;
+        }
+        
+        .brand-title {
+            font-family: var(--font-display);
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        .brand-lens { color: var(--color-gold); }
+        
+        .brand-tagline {
+            font-family: var(--font-display);
+            font-style: italic;
+            font-size: 0.9rem;
+            color: #d4cfc0;
+            margin-top: -0.2rem;
+            font-weight: 400;
+        }
+
+        .header-right {
+            display: flex; align-items: center; gap: 1.5rem;
+        }
+        
+        .pill-badge {
+            font-family: var(--font-ui);
+            font-size: 0.85rem;
+            font-weight: 500;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            color: #ffffff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+        }
+        .theme-toggle:hover { opacity: 1; }
+
+        /* DATELINE */
+        .dateline {
+            background-color: var(--color-surface);
+            padding: 0.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--color-divider);
+            font-family: var(--font-ui);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--color-text-muted);
+        }
+
+        /* LAYOUT */
+        .layout-container {
+            display: flex;
+            min-height: calc(100vh - 120px);
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 280px;
+            background-color: var(--color-surface);
+            border-right: 1px solid var(--color-divider);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            flex-shrink: 0;
+        }
+        
+        .sidebar-section-title {
+            font-family: var(--font-ui);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--color-text-muted);
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .upload-zone {
+            border: 2px dashed var(--color-border);
+            border-radius: 8px;
+            padding: 2rem 1rem;
+            text-align: center;
+            background-color: var(--color-bg);
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        .upload-zone:hover { border-color: var(--color-primary); }
+        .upload-title { font-family: var(--font-ui); font-size: 0.95rem; font-weight: 500; margin: 0.5rem 0 0.2rem; }
+        .upload-sub { font-family: var(--font-ui); font-size: 0.75rem; color: var(--color-text-faint); }
+        
+        .btn-primary {
+            font-family: var(--font-ui);
+            background-color: var(--color-primary);
+            color: #ffffff;
+            border: none;
+            padding: 0.85rem;
+            width: 100%;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .btn-primary:hover { background-color: var(--color-primary-hover); }
+
+        .how-to-list { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+        .how-to-item { display: flex; align-items: flex-start; gap: 0.75rem; font-family: var(--font-body); font-size: 0.9rem; color: var(--color-text); }
+        .num-circle {
+            background-color: var(--color-primary);
+            color: #fff;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-ui);
+            font-size: 0.7rem;
+            font-weight: 600;
+            flex-shrink: 0;
+            margin-top: 0.1rem;
+        }
+        
+        .about-text { font-family: var(--font-body); font-style: italic; font-size: 0.9rem; color: var(--color-text-muted); line-height: 1.5; }
+        
+        .legend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+        .legend-item { display: flex; align-items: center; gap: 0.4rem; font-family: var(--font-ui); font-size: 0.8rem; color: var(--color-text); }
+        .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex-grow: 1;
+            padding: 3rem;
+            overflow-y: auto;
+        }
+
+        /* Hero */
+        .hero-kicker {
+            font-family: var(--font-ui); font-size: 0.8rem; text-transform: uppercase; color: var(--color-gold); font-weight: 600; letter-spacing: 0.05em; margin-bottom: 0.5rem; text-align: center;
+        }
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 2px solid var(--color-primary);
+        }
+        .hero h1 { font-size: 3.5rem; line-height: 1.1; margin-bottom: 1rem; color: var(--color-text); }
+        .hero h1 .italic-accent { font-style: italic; color: var(--color-primary); display: block; }
+        .hero-sub { font-size: 1.2rem; color: var(--color-text-muted); max-width: 600px; margin: 0 auto; }
+
+        /* Empty State */
+        .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem 2rem; text-align: center; animation: fadeIn 0.5s ease; }
+        .empty-icon { color: var(--color-divider); margin-bottom: 1.5rem; width: 64px; height: 64px; }
+        .empty-title { font-family: var(--font-display); font-size: 1.75rem; color: var(--color-text); margin-bottom: 0.5rem; }
+        .empty-desc { font-size: 1.1rem; color: var(--color-text-muted); max-width: 400px; margin-bottom: 2rem; }
+
+        /* Processing State */
+        .processing-state { display: none; flex-direction: column; align-items: center; justify-content: center; padding: 6rem 2rem; animation: fadeIn 0.5s ease; }
+        .spinner { width: 40px; height: 40px; border: 3px solid var(--color-surface-2); border-top-color: var(--color-primary); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 1.5rem; }
+        .processing-text { font-family: var(--font-display); font-style: italic; font-size: 1.25rem; color: var(--color-text); }
+
+        /* Results Dashboard */
+        .dashboard { display: none; animation: fadeIn 0.5s ease; }
+        
+        .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 3rem; }
+        .kpi-card { background-color: var(--color-bg); border: 1px solid var(--color-border); padding: 1.5rem; border-radius: 4px; border-top: 3px solid; transition: transform 0.2s, box-shadow 0.2s; }
+        .kpi-card:hover { transform: translateY(-4px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        .bullish-kpi { border-top-color: var(--color-bullish); }
+        .bearish-kpi { border-top-color: var(--color-bearish); }
+        .neutral-kpi { border-top-color: var(--color-gold); }
+        
+        .kpi-label { font-family: var(--font-ui); font-size: 0.85rem; color: var(--color-text-muted); text-transform: uppercase; font-weight: 500; margin-bottom: 0.5rem; }
+        .kpi-value { font-family: var(--font-display); font-size: 2.5rem; color: var(--color-text); line-height: 1; }
+
+        .charts-row { display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; margin-bottom: 3rem; }
+        .chart-box { background-color: var(--color-bg); border: 1px solid var(--color-border); padding: 1.5rem; border-radius: 4px; }
+        .box-title { font-size: 1.25rem; margin-bottom: 1.5rem; color: var(--color-primary); border-bottom: 1px solid var(--color-divider); padding-bottom: 0.5rem; }
+
+        .table-section { margin-bottom: 3rem; }
+        .table-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .filter-group { display: flex; gap: 0.5rem; }
+        .filter-btn { font-family: var(--font-ui); background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-text); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; }
+        .filter-btn.active { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+        .filter-btn:hover:not(.active) { background: var(--color-surface-2); }
+        
+        .export-group { display: flex; gap: 0.5rem; }
+        .export-btn { font-family: var(--font-ui); background: transparent; border: 1px solid var(--color-primary); color: var(--color-primary); padding: 0.5rem 1rem; border-radius: 4px; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; transition: background 0.2s; }
+        .export-btn:hover { background: var(--color-primary); color: #fff; }
+
+        .results-table { width: 100%; border-collapse: collapse; text-align: left; background: var(--color-bg); font-family: var(--font-body); }
+        .results-table th { background: var(--color-primary); color: #fff; padding: 1rem; font-family: var(--font-ui); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 500; }
+        .results-table td { padding: 1rem; border-bottom: 1px solid var(--color-divider); font-size: 0.95rem; }
+        .results-table tbody tr { transition: background-color 0.2s; }
+        .results-table tbody tr:hover { background-color: rgba(26, 58, 92, 0.05); }
+        [data-theme='dark'] .results-table tbody tr:hover { background-color: rgba(74, 128, 184, 0.1); }
+        
+        .col-excerpt { width: 40%; font-style: italic; color: var(--color-text-muted); }
+        .col-stocks { width: 25%; font-size: 0.85rem; color: var(--color-text); }
+        
+        .badge { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 4px; font-family: var(--font-ui); font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
+        .badge.positive { background: var(--color-bullish-bg); color: var(--color-bullish); }
+        .badge.negative { background: var(--color-bearish-bg); color: var(--color-bearish); }
+        .badge.neutral { background: var(--color-neutral-bg); color: var(--color-neutral-text); }
+        
+        .conf-bar-bg { width: 60px; height: 6px; background: var(--color-surface-2); border-radius: 3px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 0.5rem; }
+        .conf-bar-fill { height: 100%; background: var(--color-primary); }
+
+        .watchlist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+        .stock-card { background: var(--color-surface); border: 1px solid var(--color-border); padding: 1rem; border-radius: 4px; text-align: center; }
+        .stock-name { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; margin-bottom: 0.3rem; }
+        .stock-sector { font-family: var(--font-ui); font-size: 0.7rem; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: 0.5rem; }
+
+        .legal-disclaimer { border-left: 3px solid var(--color-gold); padding: 1rem; background: var(--color-surface); font-size: 0.8rem; color: var(--color-text-muted); font-family: var(--font-ui); margin-top: 4rem; }
+
+        /* FOOTER */
+        .app-footer { background: #1a3a5c; color: #fff; padding: 3rem 2rem; text-align: center; font-family: var(--font-ui); display: flex; flex-direction: column; align-items: center; gap: 1.5rem; }
+        [data-theme='dark'] .app-footer { background-color: #0b1c2e; }
+        
+        .footer-brand .brand-title { font-size: 1.5rem; }
+        .footer-credit { font-size: 0.9rem; font-weight: 500; }
+        .footer-links { display: flex; gap: 1.5rem; font-size: 0.85rem; }
+        .footer-links a { color: #d4cfc0; text-decoration: none; transition: color 0.2s; }
+        .footer-links a:hover { color: var(--color-gold); }
+        .footer-legal { font-size: 0.75rem; color: rgba(255, 255, 255, 0.5); }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .layout-container { flex-direction: column; }
+            .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--color-divider); }
+            .charts-row { grid-template-columns: 1fr; }
+            .kpi-row { grid-template-columns: 1fr; }
+            .main-content { padding: 1.5rem; }
+            .hero h1 { font-size: 2.5rem; }
+            .table-controls { flex-direction: column; align-items: flex-start; gap: 1rem; }
+            .results-table th, .results-table td { display: block; width: 100%; }
+            .results-table tr { padding: 1rem 0; border-bottom: 2px solid var(--color-primary); display: block; }
+            .results-table th { display: none; }
+        }
+    </style>
+</head>
+<body data-theme="light">
+
+    <!-- HEADER -->
+    <header class="app-header">
+        <div class="header-left">
+            <i data-lucide="microscope" size="28" color="#b8860b"></i>
+            <div>
+                <div class="brand-title">Budget<span class="brand-lens">Lens</span></div>
+                <div class="brand-tagline">India Budget Market Intelligence</div>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="pill-badge">Made by Tanmay</div>
+            <button class="theme-toggle" id="themeToggleBtn" title="Toggle Theme">
+                <i data-lucide="moon" id="themeIcon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- DATELINE -->
+    <div class="dateline">
+        <div>BudgetLens Research &middot; Vol. I</div>
+        <div id="currentDate"></div>
+        <div>Powered by FinBERT &middot; Apache 2.0</div>
+    </div>
+
+    <div class="layout-container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div id="fileZoneArea">
+                <h3 class="sidebar-section-title">Upload Document</h3>
+                <input type="file" id="fileInput" accept="application/pdf" style="display: none;">
+                <div class="upload-zone" id="uploadZone">
+                    <i data-lucide="file-text" size="32" color="var(--color-primary)" style="margin:0 auto"></i>
+                    <p class="upload-title">Drop PDF or Click</p>
+                    <p class="upload-sub">PDF Budget Speech (Max 50MB)</p>
+                </div>
+                
+                <div style="text-align: center; margin: 1.5rem 0;">
+                    <span style="font-family: var(--font-title); font-size: 0.8rem; color: var(--color-text-faint);">— OR —</span>
+                </div>
+
+                <button class="btn-primary" id="btnDemo">
+                    <i data-lucide="play" size="18"></i> Run Demo Analysis
+                </button>
+            </div>
+
+            <div>
+                <h3 class="sidebar-section-title">How to Use</h3>
+                <ul class="how-to-list">
+                    <li class="how-to-item"><div class="num-circle">1</div> Upload Union Budget PDF</li>
+                    <li class="how-to-item"><div class="num-circle">2</div> AI parses & extracts points</li>
+                    <li class="how-to-item"><div class="num-circle">3</div> FinBERT assigns sentiment</li>
+                    <li class="how-to-item"><div class="num-circle">4</div> Extract bullish watchlist</li>
+                </ul>
+            </div>
+
+            <div>
+                <h3 class="sidebar-section-title">Sector Mapping</h3>
+                <div class="legend-grid" id="sectorLegend">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <div>
+                <h3 class="sidebar-section-title">About the Tool</h3>
+                <p class="about-text">
+                    BudgetLens applies Natural Language Processing to extract market-moving intelligence from Indian government budget speeches.
+                </p>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            
+            <div class="hero">
+                <div class="hero-kicker">Research Intelligence Tool &middot; 2026 Edition</div>
+                <h1>India's Budget, <span class="italic-accent">Decoded for Markets.</span></h1>
+                <p class="hero-sub">Upload a budget document to instantly generate actionable stock market insights using fine-tuned transformer models.</p>
+            </div>
+
+            <!-- EMPTY STATE -->
+            <div class="empty-state" id="emptyState">
+                <i data-lucide="pie-chart" class="empty-icon"></i>
+                <h2 class="empty-title">No Document Loaded</h2>
+                <p class="empty-desc">Upload a PDF or run the demo to see how FinBERT analyzes fiscal policies for equity markets.</p>
+            </div>
+
+            <!-- PROCESSING STATE -->
+            <div class="processing-state" id="processingState">
+                <div class="spinner"></div>
+                <div class="processing-text">Analysing Budget Speech…</div>
+            </div>
+
+            <!-- DASHBOARD STATE -->
+            <div class="dashboard" id="dashboardState">
+                
+                <div class="kpi-row">
+                    <div class="kpi-card bullish-kpi">
+                        <div class="kpi-label">Bullish Signals</div>
+                        <div class="kpi-value" id="kpiBullish">0</div>
+                    </div>
+                    <div class="kpi-card neutral-kpi">
+                        <div class="kpi-label">Neutral / Policy</div>
+                        <div class="kpi-value" id="kpiNeutral">0</div>
+                    </div>
+                    <div class="kpi-card bearish-kpi">
+                        <div class="kpi-label">Bearish Risks</div>
+                        <div class="kpi-value" id="kpiBearish">0</div>
+                    </div>
+                </div>
+
+                <div class="charts-row">
+                    <div class="chart-box">
+                        <h3 class="box-title">Sentiment Distribution</h3>
+                        <canvas id="donutChart"></canvas>
+                    </div>
+                    <div class="chart-box">
+                        <h3 class="box-title">Sector Mentions Overview</h3>
+                        <canvas id="barChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="table-section">
+                    <div class="table-controls">
+                        <div class="filter-group" id="filterGroup">
+                            <button class="filter-btn active" data-filter="all">All</button>
+                            <button class="filter-btn" data-filter="positive">Bullish</button>
+                            <button class="filter-btn" data-filter="negative">Bearish</button>
+                            <button class="filter-btn" data-filter="neutral">Neutral</button>
+                        </div>
+                        <div class="export-group">
+                            <button class="export-btn" id="btnExportCsv"><i data-lucide="download" size="16"></i> Download CSV Report</button>
+                            <button class="export-btn" id="btnExportJson"><i data-lucide="code" size="16"></i> Export JSON</button>
+                            <button class="filter-btn" id="btnClear" style="margin-left:1rem; border-color:var(--color-border); color:var(--color-text);">Clear</button>
+                        </div>
+                    </div>
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>Sector</th>
+                                <th>Sentiment</th>
+                                <th>Confidence</th>
+                                <th>Stocks to Watch</th>
+                                <th>Budget Line</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="chart-box">
+                    <h3 class="box-title">Bullish Watchlist</h3>
+                    <div class="watchlist-grid" id="watchlistGrid">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <div class="legal-disclaimer">
+                    <strong>Disclaimer:</strong> BudgetLens is built as original research by Tanmay and published on viXra.org. Model outputs are probabilistically generated using ProsusAI/finBERT architecture. This is not financial advice. Capital markets involve risk.
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="app-footer">
+        <div class="footer-brand">
+            <div class="brand-title">Budget<span class="brand-lens">Lens</span></div>
+        </div>
+        <div class="footer-credit">Built with ❤️ by Tanmay &middot; 2026</div>
+        <div class="footer-links">
+            <a href="#">viXra Paper</a>
+            <a href="#">GitHub</a>
+            <a href="#">HuggingFace</a>
+        </div>
+        <div class="footer-legal">
+            MIT License &copy; 2026 Tanmay. Base model ProsusAI/finBERT (Apache 2.0). All rights reserved.
+        </div>
+    </footer>
+
+    <script>
+        // Init Icons
+        lucide.createIcons();
+
+        // Date Line
+        const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-IN', dateOptions);
+
+        // Theme Toggle
+        const themeBtn = document.getElementById('themeToggleBtn');
+        const themeIcon = document.getElementById('themeIcon');
+        const body = document.body;
+
+        themeBtn.addEventListener('click', () => {
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            body.setAttribute('data-theme', newTheme);
+            themeIcon.setAttribute('data-lucide', newTheme === 'light' ? 'moon' : 'sun');
+            lucide.createIcons();
+            if(chartInstanceDonut) chartInstanceDonut.update();
+            if(chartInstanceBar) chartInstanceBar.update();
+        });
+
+        // Data & State
+        const SECTOR_MAP = {
+            "infrastructure": { color: "#1a6b3c", title: "Infrastructure", stocks: ["L&T","IRB Infra","KNR Constructions","Ashoka Buildcon","PNC Infratech"] },
+            "defence": { color: "#1a3a5c", title: "Defence", stocks: ["HAL","BEL","Data Patterns","MTAR Tech","Paras Defence"] },
+            "agriculture": { color: "#5c3a1a", title: "Agriculture", stocks: ["PI Industries","UPL","Rallis India","Coromandel International","Bayer CropScience"] },
+            "pharma": { color: "#8b1a5c", title: "Pharma", stocks: ["Sun Pharma","Dr Reddy's","Cipla","Apollo Hospitals","Fortis Healthcare"] },
+            "banking": { color: "#1a5c5c", title: "Banking", stocks: ["SBI","HDFC Bank","Kotak Bank","ICICI Bank","Axis Bank"] },
+            "ev": { color: "#3a5c1a", title: "EV", stocks: ["Tata Motors","Olectra","Exide Industries","Amara Raja","Minda Industries"] },
+            "railways": { color: "#5c4a1a", title: "Railways", stocks: ["IRFC","RVNL","Titagarh Rail","Texmaco Rail","Jupiter Wagons"] },
+            "renewable": { color: "#1a4a5c", title: "Renewable Energy", stocks: ["Adani Green","NTPC Green","Torrent Power","Waaree Energies","Suzlon"] },
+            "technology": { color: "#3a1a5c", title: "Technology", stocks: ["TCS","Infosys","HCL Tech","Wipro","Tech Mahindra"] },
+            "education": { color: "#5c1a3a", title: "Education", stocks: ["Zee Learn","Career Point","NIIT","Aptech","Aakash Education"] }
+        };
+
+        const DEMO_DATA = [
+            { text: "Government allocates ₹11.11 lakh crore for capital expenditure with major focus on infrastructure development.", sector: "infrastructure", sentiment: "positive", score: 0.98 },
+            { text: "Defence budget increased to ₹6.21 lakh crore supporting Make in India military manufacturing.", sector: "defence", sentiment: "positive", score: 0.95 },
+            { text: "PM Kisan Samman Nidhi extended with higher allocation for agriculture and rural development.", sector: "agriculture", sentiment: "positive", score: 0.88 },
+            { text: "Ayushman Bharat health scheme expanded to cover all citizens above 70 years.", sector: "pharma", sentiment: "positive", score: 0.92 },
+            { text: "MUDRA loan limit doubled to ₹20 lakh supporting NBFC credit and small business growth.", sector: "banking", sentiment: "positive", score: 0.90 },
+            { text: "PLI scheme for electric vehicles extended by three years incentivizing battery manufacturing.", sector: "ev", sentiment: "positive", score: 0.94 },
+            { text: "Amrit Bharat Station scheme redevelops 1500 railway stations with Vande Bharat connectivity.", sector: "railways", sentiment: "positive", score: 0.89 },
+            { text: "PM Surya Ghar Muft Bijli Yojana installs solar panels on one crore households.", sector: "renewable", sentiment: "positive", score: 0.96 },
+            { text: "Digital India strengthened with semiconductor manufacturing incentives and AI research centers.", sector: "technology", sentiment: "positive", score: 0.91 },
+            { text: "Five new IITs and ten medical colleges under National Education Policy.", sector: "education", sentiment: "positive", score: 0.85 },
+            { text: "Customs duty on pharma APIs reduced supporting domestic drug manufacturing.", sector: "pharma", sentiment: "positive", score: 0.88 },
+            { text: "Green hydrogen mission allocated ₹19,744 crore for clean energy transition.", sector: "renewable", sentiment: "positive", score: 0.92 },
+            { text: "Urban infrastructure fund raised for smart cities and metro rail expansion.", sector: "infrastructure", sentiment: "positive", score: 0.87 },
+            { text: "Crop insurance scheme revamped with better coverage for weather-related losses.", sector: "agriculture", sentiment: "neutral", score: 0.65 },
+            { text: "Income tax exemption raised to ₹12 lakh boosting consumer spending and retail banking.", sector: "banking", sentiment: "positive", score: 0.90 },
+            { text: "Defence indigenisation target set at 75% for aerospace and weapons manufacturing.", sector: "defence", sentiment: "positive", score: 0.93 },
+            { text: "Import duty on EV components reduced to boost electric vehicle adoption.", sector: "ev", sentiment: "positive", score: 0.95 },
+            { text: "Digital payment infrastructure strengthened for fintech and banking digital transformation.", sector: "technology", sentiment: "positive", score: 0.82 },
+            { text: "Coal thermal power allocation reduced as renewable energy takes priority.", sector: "renewable", sentiment: "negative", score: 0.78 },
+            { text: "Railway freight corridor expansion connecting major ports with industrial clusters.", sector: "railways", sentiment: "positive", score: 0.94 }
+        ];
+
+        let resultsData = [];
+        let chartInstanceDonut = null;
+        let chartInstanceBar = null;
+
+        // Init Legend
+        const legendGrid = document.getElementById('sectorLegend');
+        for (const [key, val] of Object.entries(SECTOR_MAP)) {
+            const div = document.createElement('div');
+            div.className = 'legend-item';
+            div.innerHTML = `<div class="legend-dot" style="background-color: ${val.color}"></div>${val.title}`;
+            legendGrid.appendChild(div);
+        }
+
+        // Actions
+        document.getElementById('btnDemo').addEventListener('click', runAnalysis);
+        document.getElementById('btnClear').addEventListener('click', clearState);
+
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+
+        uploadZone.addEventListener('click', () => fileInput.click());
+
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.style.borderColor = "var(--color-primary)";
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.style.borderColor = "var(--color-border)";
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.style.borderColor = "var(--color-border)";
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                uploadToAPI(fileInput.files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length) {
+                uploadToAPI(fileInput.files[0]);
+            }
+        });
+        
+        document.getElementById('btnExportCsv').addEventListener('click', exportCSV);
+        document.getElementById('btnExportJson').addEventListener('click', exportJSON);
+
+        document.getElementById('filterGroup').addEventListener('click', (e) => {
+            if(e.target.tagName === 'BUTTON') {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                renderTable(e.target.getAttribute('data-filter'));
+            }
+        });
+
+        function clearState() {
+            document.getElementById('emptyState').style.display = 'flex';
+            document.getElementById('processingState').style.display = 'none';
+            document.getElementById('dashboardState').style.display = 'none';
+            resultsData = [];
+        }
+
+        async function uploadToAPI(file) {
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('dashboardState').style.display = 'none';
+            document.getElementById('processingState').style.display = 'flex';
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const response = await fetch('http://localhost:8000/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (!response.ok) throw new Error('API processing failed');
+                
+                const data = await response.json();
+                resultsData = data;
+                processResults();
+            } catch (err) {
+                console.error(err);
+                alert("Error connecting to real ML pipeline. Is server.py running?");
+                clearState();
+            }
+        }
+
+        function runAnalysis() {
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('dashboardState').style.display = 'none';
+            document.getElementById('processingState').style.display = 'flex';
+
+            // Fake processing delay
+            setTimeout(() => {
+                resultsData = [...DEMO_DATA];
+                processResults();
+            }, 2500);
+        }
+
+        function animateValue(id, start, end, duration) {
+            const obj = document.getElementById(id);
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                obj.innerHTML = Math.floor(progress * (end - start) + start);
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        function processResults() {
+            document.getElementById('processingState').style.display = 'none';
+            document.getElementById('dashboardState').style.display = 'block';
+
+            // KPIs
+            const bullish = resultsData.filter(d => d.sentiment === 'positive').length;
+            const bearish = resultsData.filter(d => d.sentiment === 'negative').length;
+            const neutral = resultsData.filter(d => d.sentiment === 'neutral').length;
+
+            animateValue("kpiBullish", 0, bullish, 1000);
+            animateValue("kpiBearish", 0, bearish, 1000);
+            animateValue("kpiNeutral", 0, neutral, 1000);
+
+            renderCharts(bullish, bearish, neutral);
+            renderTable('all');
+            renderWatchlist();
+        }
+
+        function renderTable(filter) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            
+            const filtered = filter === 'all' 
+                ? resultsData 
+                : resultsData.filter(d => d.sentiment === filter);
+
+            filtered.forEach(row => {
+                const tr = document.createElement('tr');
+                
+                const badgeClass = row.sentiment === 'positive' ? 'positive' : row.sentiment === 'negative' ? 'negative' : 'neutral';
+                const badgeText = row.sentiment === 'positive' ? 'Bullish' : row.sentiment === 'negative' ? 'Bearish' : 'Neutral';
+                
+                const sectorInfo = SECTOR_MAP[row.sector];
+                const confPercent = Math.round(row.score * 100);
+                
+                tr.innerHTML = `
+                    <td><strong>${sectorInfo.title}</strong></td>
+                    <td><span class="badge ${badgeClass}">${badgeText}</span></td>
+                    <td>
+                        <div class="conf-bar-bg"><div class="conf-bar-fill" style="width: ${confPercent}%;"></div></div>
+                        <span style="font-size:0.8rem; color:var(--color-text-muted)">${confPercent}%</span>
+                    </td>
+                    <td class="col-stocks">${sectorInfo.stocks.slice(0,3).join(', ')}...</td>
+                    <td class="col-excerpt">"${row.text}"</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderWatchlist() {
+            const grid = document.getElementById('watchlistGrid');
+            grid.innerHTML = '';
+            
+            const bullishSectors = [...new Set(resultsData.filter(d => d.sentiment === 'positive').map(d => d.sector))];
+            
+            bullishSectors.forEach(sectorId => {
+                const sectorInfo = SECTOR_MAP[sectorId];
+                sectorInfo.stocks.slice(0,2).forEach(stock => {
+                    const div = document.createElement('div');
+                    div.className = 'stock-card';
+                    div.innerHTML = `
+                        <div class="stock-name">${stock}</div>
+                        <div class="stock-sector">${sectorInfo.title}</div>
+                        <span class="badge positive">Bullish Signal</span>
+                    `;
+                    grid.appendChild(div);
+                });
+            });
+        }
+
+        function renderCharts(bullish, bearish, neutral) {
+            // Chart globals
+            Chart.defaults.color = '#8a8878';
+            Chart.defaults.font.family = "'DM Sans', sans-serif";
+
+            // Donut
+            const ctxDonut = document.getElementById('donutChart').getContext('2d');
+            if(chartInstanceDonut) chartInstanceDonut.destroy();
+            
+            chartInstanceDonut = new Chart(ctxDonut, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Bullish', 'Bearish', 'Neutral'],
+                    datasets: [{
+                        data: [bullish, bearish, neutral],
+                        backgroundColor: ['#1a6b3c', '#8b1a1a', '#b8860b'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    cutout: '75%',
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+
+            // Bar
+            const sectorCounts = {};
+            resultsData.forEach(d => {
+                sectorCounts[d.sector] = (sectorCounts[d.sector] || 0) + 1;
+            });
+
+            const labels = Object.keys(sectorCounts).map(k => SECTOR_MAP[k].title);
+            const data = Object.values(sectorCounts);
+            const bgColors = Object.keys(sectorCounts).map(k => SECTOR_MAP[k].color);
+
+            const ctxBar = document.getElementById('barChart').getContext('2d');
+            if(chartInstanceBar) chartInstanceBar.destroy();
+            
+            chartInstanceBar = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Mentions',
+                        data: data,
+                        backgroundColor: bgColors,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    indexAxis: 'y',
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: 'rgba(138, 136, 120, 0.1)' } },
+                        y: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // Exporters
+        function exportCSV() {
+            if(!resultsData.length) return;
+            const headers = ['Sector', 'Sentiment', 'Confidence', 'Stocks', 'Excerpt'];
+            const rows = resultsData.map(d => [
+                SECTOR_MAP[d.sector].title,
+                d.sentiment.toUpperCase(),
+                d.score,
+                `"${SECTOR_MAP[d.sector].stocks.join(', ')}"`,
+                `"${d.text.replace(/"/g, '""')}"`
+            ]);
+            
+            let csvContent = "data:text/csv;charset=utf-8," 
+                + headers.join(",") + "\n" 
+                + rows.map(e => e.join(",")).join("\n");
+                
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "budgetlens_report.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function exportJSON() {
+            if(!resultsData.length) return;
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(resultsData, null, 2));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "budgetlens_data.json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        }
+
+    </script>
+</body>
+</html>

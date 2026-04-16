@@ -1,0 +1,93 @@
+================================================================================
+BUDGETLENS - COMPREHENSIVE SYSTEM & ARCHITECTURE MANUAL
+================================================================================
+
+1. PROJECT OVERVIEW
+--------------------------------------------------------------------------------
+Name: BudgetLens
+Author: Tanmay
+License: MIT License © 2026
+Mission: To decode India's Union Budget speaches instantly using AI, and supply live NIFTY market intelligence, simulating JP Morgan / New York Times authoritative editorial standards. 
+
+2. TECHNOLOGY STACK
+--------------------------------------------------------------------------------
+Backend Engine:
+- Python 3.10+
+- Flask 3.1.0 (WSGI framework routing endpoints and template rendering)
+- Gunicorn 23.0.0 (Production HTTP server)
+- PyPDF2 3.0.1 (Text parsing and extraction from PDF buffers)
+
+Machine Learning & AI Integration:
+- Hugging Face Transformers 4.51.0
+- Accerlerate, Datasets, PEFT 0.15.0
+- PyTorch 2.6.0
+- Base Model: "ProsusAI/finbert" (a BERT model pre-trained on financial context)
+
+Market Data Feeds:
+- yfinance 0.2.54 (Yahoo Finance direct API bridging, OHLC calculations)
+- feedparser 6.0.11 (RSS ingestion for financial news scraping)
+
+Frontend Client:
+- Jinja2 3.1.4 (Server-side HTML rendering)
+- Vanilla JavaScript (DOM manipulation, fetching APIs, theme logic - Zero Frameworks)
+- Chart.js 4.4.0 (Canvas-based data visualizations for Donut/Bar components)
+- Custom CSS3 (CSS Variables for dynamic Theming, CSS Grids/Flexbox, Native media clamping)
+
+3. DESIGN SYSTEM & AESTHETICS (JP Morgan × NYT)
+--------------------------------------------------------------------------------
+- Layout Identity: Authoritative, data-dense, minimalist.
+- Fonts: 
+  * "Playfair Display" (Headers, H1/H2, hero displays)
+  * "Source Serif 4" (Body text, tabular intelligence)
+  * "DM Sans" (UI buttons, navs, tags, metadata)
+- Colors (Light):
+  * Background: #faf8f3 (Ivory Parchment)
+  * Primary Nav/Headers: #1a3a5c (JP Morgan Navy)
+  * Accents: #b8860b (Gold)
+  * Bullish Metrics: #1a6b3c (Deep Green)
+  * Bearish Metrics: #8b1a1a (Deep Red)
+- Behaviors: Pure responsive structural scaling. Webkit horizontal scrollbars physically stripped from UI components such as '.ticker-strip' to mimic clean mobile app swiping without chunky scrollbars.
+
+4. CORE APPLICATION MODULES & WORKINGS
+--------------------------------------------------------------------------------
+
+A. app.py (The Brain)
+- Initializes Flask `app` object. Sets up context processors injecting exact current timestamps mapping dynamically across all pages.
+- Web Routes: `/` (Index/Budget logic), `/market` (Market Today dashboard), `/tomorrow` (Tomorrow's analytical forecasting).
+- API Routes: `/api/analyze` (Primary POST engine traversing PDF text via multipart forms), `/api/market/snapshot`, `/api/market/news`, `/api/health`.
+
+B. analyzer.py
+- Processes distinct `analyze(sentence)` logic. Currently, evaluates text density checking against explicit lists of bullish/bearish markers ("boost", "subsidies", "cut", "penalty", etc.) simulating algorithmic confidence scores on a 0.7-0.99 range while awaiting the raw FinBERT endpoint inference switchover.
+
+C. parser.py
+- Converts raw PDF byte streams uploaded via the browser into clean segmented string structures. Uses a heuristic filter to bypass non-substantive lines (splitting rigorously on end-sentence indicators with length conditions). Contains fallback `DEMO_SENTENCES` mapping to 2026 India budget features.
+
+D. sectors.py
+- Keyword-based tagging engine dictating the "10 Core Sectors": 1. Infrastructure, 2. Defence, 3. Renewable Energy, 4. Banking & Finance, 5. Agriculture, 6. IT & Tech, 7. Healthcare, 8. Automotive, 9. Railways, 10. FMCG. Automatically maps specific top NSE stocks (e.g. "HAL, BEL" for Defence) to lines capturing industry-specific triggers.
+
+E. market.py (The Live Data Layer)
+- `get_nifty_snapshot()`: Queries Yahoo Finance asynchronously resolving the latest 2-day deltas for tickers like `^NSEI` (NIFTY), `^BSESN` (SENSEX), and blue-chips (`RELIANCE`, `TCS`, `ITC`). Assigns "up/down" CSS directives directly to the snapshot array.
+- `get_market_news()`: Recursively iterates 3 massive Indian RSS flows:
+   1. EconomicTimes Markets
+   2. Moneycontrol Markets
+   3. LiveMint Markets
+  Passes retrieved article titles into `analyzer.py` predicting sentiment, classifying structural counts, and forming a unified mathematical overall "Market Mood" (Strongly Bullish, Neutral, Slightly Bearish, etc.)
+- `get_stock_data()`: Pulls a dynamic historic span to manually compute Technical Indicators manually relying on underlying dataframe logic computing: Relative Strength Index (RSI - 14 period), Moving Average Convergence Divergence (MACD), and Simple Moving Averages (SMA20/50 crossovers).
+- `predict_tomorrow()`: The synthesis routine. Parses News Signal weights (40%) against core RSI values (20%), MACD Divergences (20%) and SMA trends (20%). Triggers `upcoming_reports` pipeline searching existing headlines for time-gated references (e.g. "expected", "preview", "tomorrow") pushing insights directly into the `tomorrow.html` "Catalysts" grid.
+
+5. AI TRAINING BASE (hf_model)
+--------------------------------------------------------------------------------
+- `training_data.json`: A meticulously constructed structured dataset with strictly exactly 600 instances simulating pure Financial Minister rhetorical speech structures in India. Encompasses labels matching "positive", "negative", and "neutral". Built to fine-tune the Finbert token logic using terms like "₹ lakh crore", "PM Kisan", "Aatmanirbhar Bharat".
+- `train_full.py`: PyTorch-compliant huggingface script. Splits data via tokenization mappings capped at 128 seq-len matrices, outputting into `./finbert_tuned` weights after 3 optimization epochs across a 2e-5 learning rate map.
+
+6. DEPLOYMENT & OPERATION MECHANICS
+--------------------------------------------------------------------------------
+- CSV/JSON Exporting: Accomplished via Blob constructs in Javascript utilizing `window.URL.createObjectURL` to serialize active tabular insight directly to the user's hard drive dynamically without a server hop.
+- `render.yaml` & `Procfile`: Declarative infrastructure mapping out pure pip requirements binding directly to the dynamic $PORT generated by cloud loadbalancers serving `gunicorn`.
+
+7. STATE-BASED RESPONSIVENESS (Responsive Mechanics)
+--------------------------------------------------------------------------------
+- Display layouts step downwards systematically across `1400px` (Max layout), `1200px` (Sidebar adjustment threshold), `1024px` (Chart collapse threshold), `768px` (Hard Table/Mobile translation collapsing grid cards to swipe formats and normalizing header weights), `480px` (Micro display optimization stacking horizontal actions linearly).
+
+--------------------------------------------------------------------------------
+END OF DOCUMENT

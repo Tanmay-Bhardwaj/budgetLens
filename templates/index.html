@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- HERO -->
+<div class="hero-area">
+  <div class="hero-kicker">Research Intelligence Tool · {{ current_year }} Edition</div>
+  <h1 class="hero-title">India's Budget,<br>
+    <em>Decoded for Markets.</em></h1>
+  <p class="hero-description">
+    Upload any Union Budget speech PDF to instantly discover 
+    which sectors and stocks the Finance Minister favours — or forsakes.
+  </p>
+  <hr class="hero-rule">
+</div>
+
+<!-- TWO COLUMN LAYOUT: sidebar left, main right -->
+<div class="budget-layout page-container">
+  
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <!-- Upload zone -->
+    <div class="sidebar-section">
+      <h3 class="sidebar-heading">Upload Budget</h3>
+      <label class="upload-zone" id="upload-zone-label" for="pdf-input">
+        <input type="file" id="pdf-input" accept=".pdf">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="upload-icon"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+        <p class="upload-zone-title">Drop PDF here</p>
+        <p class="upload-zone-sub">Budget speeches 2019–{{ current_year }}</p>
+      </label>
+    </div>
+    
+    <!-- How to use -->
+    <div class="sidebar-section">
+      <h3 class="sidebar-heading">How to Use</h3>
+      <ol class="how-steps">
+        <li>Download budget PDF from indiabudget.gov.in</li>
+        <li>Upload above or click "Run Demo"</li>
+        <li>BudgetLens scans for 10 sector keywords</li>
+        <li>FinBERT scores each line: Bullish / Bearish / Neutral</li>
+        <li>Download your watchlist as CSV</li>
+      </ol>
+    </div>
+    
+    <!-- Sectors tracked -->
+    <div class="sidebar-section">
+      <h3 class="sidebar-heading">Sectors Tracked</h3>
+      <ul class="sector-legend">
+        <li><span class="dot"></span>Infrastructure</li>
+        <li><span class="dot"></span>Defence</li>
+        <li><span class="dot"></span>Renewable Energy</li>
+        <li><span class="dot"></span>Banking & Finance</li>
+        <li><span class="dot"></span>Agriculture</li>
+        <li><span class="dot"></span>IT & Tech</li>
+        <li><span class="dot"></span>Healthcare</li>
+        <li><span class="dot"></span>Automotive</li>
+        <li><span class="dot"></span>Railways</li>
+        <li><span class="dot"></span>FMCG</li>
+      </ul>
+    </div>
+    
+    <!-- About -->
+    <div class="sidebar-section">
+      <h3 class="sidebar-heading">About BudgetLens</h3>
+      <p class="sidebar-about">
+        BudgetLens uses a fine-tuned FinBERT language model to 
+        analyze India's Union Budget and identify NSE/BSE market 
+        opportunities. Built by <strong>Tanmay</strong> as original 
+        research. MIT licensed.
+      </p>
+    </div>
+    
+    <!-- Attribution -->
+    <div class="sidebar-section">
+      <h3 class="sidebar-heading">Legal & Attribution</h3>
+      <p class="attribution-text">
+        Base model: ProsusAI/finBERT (Apache 2.0)<br>
+        App & fine-tuned model: MIT © {{ current_year }} Tanmay<br>
+        <em>Not financial advice.</em>
+      </p>
+    </div>
+  </aside>
+
+  <!-- MAIN RESULTS AREA -->
+  <main class="budget-main">
+    
+    <!-- Empty state (default) -->
+    <div id="empty-state" class="empty-state-card">
+      <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--text-faint)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="empty-doc"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+      <h2>No Budget Loaded</h2>
+      <p>Upload a Union Budget speech PDF from the sidebar,
+         or run the demo analysis below.</p>
+      <button class="btn-primary" id="demo-btn">
+        ▷ Run Demo Analysis
+      </button>
+    </div>
+    
+    <!-- Processing state (hidden by default) -->
+    <div id="processing-state" class="processing-card" hidden>
+      <div class="spinner"></div>
+      <h2>Analysing Budget Speech…</h2>
+      <p>FinBERT is reading every line for sector signals</p>
+    </div>
+    
+    <!-- Results (hidden by default, shown after analysis) -->
+    <div id="results-state" hidden>
+      
+      <!-- File loaded bar -->
+      <div class="file-loaded-bar">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--bullish)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+        <div class="loaded-texts">
+          <strong id="loaded-filename">Budget 2025-26.pdf</strong>
+          <span id="loaded-count">0 lines analysed</span>
+        </div>
+        <button class="btn-ghost" id="clear-btn">✕ Clear</button>
+      </div>
+      
+      <!-- KPI Cards: 3 cols -->
+      <section class="kpi-grid">
+        <div class="kpi-card bullish">
+          <p class="kpi-label">Bullish Signals</p>
+          <p class="kpi-value" id="kpi-bullish">0</p>
+          <p class="kpi-sub">Positive sector mentions</p>
+        </div>
+        <div class="kpi-card bearish">
+          <p class="kpi-label">Bearish Signals</p>
+          <p class="kpi-value" id="kpi-bearish">0</p>
+          <p class="kpi-sub">Negative sector mentions</p>
+        </div>
+        <div class="kpi-card neutral">
+          <p class="kpi-label">Neutral Mentions</p>
+          <p class="kpi-value" id="kpi-neutral">0</p>
+          <p class="kpi-sub">Factual references</p>
+        </div>
+      </section>
+      
+      <!-- Charts: 2 cols -->
+      <section class="charts-row">
+        <div class="chart-card">
+          <h3 class="chart-title">Sentiment Distribution</h3>
+          <p class="chart-sub">By signal type across all sectors</p>
+          <div class="chart-wrap"><canvas id="donut-chart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Sector Mention Frequency</h3>
+          <p class="chart-sub">Most referenced sectors in this budget</p>
+          <div class="chart-wrap"><canvas id="bar-chart"></canvas></div>
+        </div>
+      </section>
+      
+      <!-- Filter + Table -->
+      <section class="results-section">
+        <div class="section-header">
+          <h2 class="section-title">Detailed Analysis</h2>
+          <div class="filter-bar">
+            <span class="filter-label">Filter:</span>
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="Bullish">Bullish</button>
+            <button class="filter-btn" data-filter="Bearish">Bearish</button>
+            <button class="filter-btn" data-filter="Neutral">Neutral</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sector</th>
+                <th>Sentiment</th>
+                <th>Confidence</th>
+                <th>Stocks to Watch</th>
+                <th>Budget Line</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+      
+      <!-- Watchlist -->
+      <section class="watchlist-section">
+        <h2 class="section-title">📈 Bullish Watchlist</h2>
+        <div class="watchlist-grid" id="watchlist-grid"></div>
+      </section>
+      
+      <!-- Legal notice -->
+      <div class="legal-notice">
+        <strong>Disclaimer:</strong> BudgetLens is for research 
+        and educational purposes only. This is not financial advice. 
+        Base model: ProsusAI/finBERT (Apache 2.0). 
+        App © {{ current_year }} Tanmay, MIT License.
+      </div>
+      
+      <!-- Download buttons -->
+      <div class="action-bar">
+        <button class="btn-primary" id="csv-btn">⬇ Download CSV</button>
+        <button class="btn-secondary" id="json-btn">⬆ Export JSON</button>
+      </div>
+      
+    </div>
+  </main>
+</div>
+{% endblock %}
